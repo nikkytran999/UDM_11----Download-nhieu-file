@@ -2,26 +2,27 @@
 
 Ứng dụng Desktop theo mô hình Client–Server, cho phép người dùng xem danh sách file đang chia sẻ trên Server và **kéo – thả một hoặc nhiều file** vào khu vực Download để tải về qua TCP. Hỗ trợ hàng đợi, tải song song đa luồng, hiển thị tiến trình và tốc độ riêng cho từng file mà không làm treo giao diện.
 
+## Công nghệ
 - **Mã đề tài:** UDM_11
 - **Học phần:** Lập trình Ứng dụng Mạng
 - **Ngôn ngữ:** C++17 / C++20
 - **Giao diện:** Qt 6 Widgets
 - **Giao thức:** TCP, 2 kênh kết nối (Control Channel và Data Channels)
 
-## 🎬 Video demo
+## Video demo
 
 > 🔗 _Cập nhật link video (Public/Unlisted) tại đây_
 
-## 👥 Thành viên nhóm
+## Thành viên nhóm 7
 
-| STT | MSSV | Họ và tên | Vai trò / Phần phụ trách | GitHub |
-|-----|------|-----------|--------------------------|--------|
-| 1 |  |  | Nhóm trưởng |  |
-| 2 |  |  |  |  |
-| 3 |  |  |  |  |
+| STT | MSSV | Họ và tên | Vai trò / Phần phụ trách |
+|-----|------|-----------|--------------------------|
+| 1 | 077207011297 | Nguyễn Thanh Dũng | Nhóm trưởng/TV1 |
+| 2 | 079206010102 | Huỳnh Gia Đức Huy | TV2 |
+| 3 | 074206000503 | Đỗ Đình Tuyển | TV3 |
 | 4 |  |  |  |  |
 
-## 🏗️ Kiến trúc
+## Kiến trúc
 
 Hệ thống tách thành **2 loại kết nối TCP** để luồng dữ liệu file lớn không làm nghẽn các lệnh điều khiển:
 
@@ -46,7 +47,7 @@ flowchart LR
     W3 <-- "Data socket #3" --> DL
 ```
 
-## 📡 Giao thức tầng ứng dụng
+## Giao thức tầng ứng dụng
 
 Mỗi bản tin gồm **header 5 byte** và phần payload:
 
@@ -63,7 +64,7 @@ Mỗi bản tin gồm **header 5 byte** và phần payload:
 | `0x05` | `DATA_CHUNK` | Server → Client | Nhị phân ≤ 64 KB | Nội dung file, gửi lần lượt đến hết |
 | `0x06` | `CANCEL_TRANSFER` | Client → Server | Rỗng | Hủy tải giữa chừng, Server đóng Data Socket |
 
-## ✨ Chức năng chính
+## Chức năng chính
 
 - Kết nối tới Server với IP/port nhập trên giao diện, đèn trạng thái Connected / Disconnected.
 - Hiển thị danh sách file trên Server (tên, kích thước, thời gian cập nhật), nút **Refresh**.
@@ -76,20 +77,20 @@ Mỗi bản tin gồm **header 5 byte** và phần payload:
 - Mọi socket có timeout nhận (10 giây); Server hoặc mạng ngắt đột ngột thì Client báo mất kết nối, dọn file tạm, không crash.
 - Server ghi log có timestamp: kết nối, ngắt kết nối, tải file, hủy, lỗi.
 
-## 🚫 Giới hạn và ngoài phạm vi
+## Giới hạn và ngoài phạm vi
 
 - Tối đa **3 file tải đồng thời** trên mỗi Client (`MAX_CONCURRENT_DOWNLOADS = 3`).
 - **Không** hỗ trợ Tạm dừng / Tiếp tục (Pause/Resume) và không khôi phục phiên tải sau khi tắt ứng dụng (thuộc phạm vi đề tài UDM_13).
 - Server chỉ liệt kê file ở cấp đầu của `SHARED_DIR`; bỏ qua thư mục con và file ẩn.
 
-## 🛠️ Yêu cầu môi trường
+## Yêu cầu môi trường
 
 - Trình biên dịch hỗ trợ **C++17** trở lên (MSVC 2019+, MinGW-w64, GCC 9+ hoặc Clang 10+)
 - **Qt 6** (module Widgets) – chỉ cần cho Client
 - **CMake** 3.16+ (hoặc mở bằng Qt Creator)
 - Windows (Winsock2) hoặc Linux (POSIX socket)
 
-## ⚙️ Cấu hình
+## Cấu hình
 
 IP, port và các tham số khác được đọc từ file cấu hình, **không hard-code** trong mã nguồn.
 
@@ -115,7 +116,7 @@ SOCKET_TIMEOUT_SEC=10
 
 Khi chạy trên hai máy khác nhau, sửa `SERVER_IP` thành IP LAN của máy Server và mở port 8080, 8081 trên tường lửa.
 
-## ▶️ Build và chạy
+## Build và chạy
 
 ### Server
 
@@ -147,7 +148,7 @@ Hoặc mở `Code/Client/CMakeLists.txt` bằng **Qt Creator** rồi bấm Run.
 4. Chọn một hoặc nhiều file, kéo sang khu vực Download bên phải và thả chuột.
 5. Theo dõi tiến trình, bấm **Hủy** nếu muốn dừng một file.
 
-## 🧪 Kiểm thử
+## Kiểm thử
 
 Chi tiết test case, log và ảnh bằng chứng nằm trong thư mục [`Extra/`](Extra/).
 
@@ -162,7 +163,7 @@ Chi tiết test case, log và ảnh bằng chứng nằm trong thư mục [`Extr
 | TC-07 | Performance (nhẹ) | 1 Client tải 20 file × 1 MB | Đo MB/s, độ trễ, CPU/RAM; tỷ lệ lỗi 0% |
 | TC-08 | Stress (nặng) | 3 Client, mỗi Client tải 3 file × 200 MB | Server ổn định với 9 luồng dữ liệu; tỷ lệ lỗi 0% |
 
-## 📁 Cấu trúc repository
+## Cấu trúc repository
 
 ```
 ├── Code/
